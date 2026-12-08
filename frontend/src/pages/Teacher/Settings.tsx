@@ -28,7 +28,6 @@ import {
   Wallet
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -40,8 +39,7 @@ import {
   useCheckStripeAccountStatusQuery,
   useCreateAccountLinkMutation
 } from "@/redux/features/payment/payment.api";
-import { useAppSelector } from "@/redux/hooks";
-import { selectCurrentUser } from "@/redux/features/auth/authSlice";
+import PublicProfileForm from "@/components/Teacher/PublicProfileForm";
 
 const Settings = () => {
 
@@ -49,8 +47,7 @@ const Settings = () => {
   const [activeTab, setActiveTab] = useState("profile");
 
   // Get user data
-  const { data: userData, isLoading: isUserLoading } = useGetMeQuery(undefined);
-  const user = useAppSelector(selectCurrentUser);
+  const { data: userData } = useGetMeQuery(undefined);
   const teacherId = userData?.data?._id;
 
   // Stripe Connect
@@ -95,16 +92,6 @@ const Settings = () => {
     });
   };
 
-  // Get user name and image
-  const userName = userData?.data?.name
-    ? `${userData.data.name.firstName} ${userData.data.name.lastName}`
-    : user?.name?.firstName
-      ? `${user.name.firstName} ${user.name.lastName}`
-      : "User";
-
-  const userImage = userData?.data?.profileImg || user?.photoUrl;
-  const userEmail = userData?.data?.email || user?.email || "";
-
   return (
     <div className="container mx-auto py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
@@ -144,67 +131,7 @@ const Settings = () => {
 
         {/* Profile Settings */}
         <TabsContent value="profile" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile Information</CardTitle>
-              <CardDescription>
-                Update your profile information and how it appears to others
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <div className="flex flex-col items-center gap-2">
-                  <Avatar className="h-24 w-24">
-                    <AvatarImage src={userImage} alt={userName} />
-                    <AvatarFallback className="text-lg">
-                      {userName.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <Button variant="outline" size="sm">Change Photo</Button>
-                </div>
-
-                <div className="grid gap-4 flex-1">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input
-                        id="firstName"
-                        defaultValue={userData?.data?.name?.firstName || user?.name?.firstName || ""}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input
-                        id="lastName"
-                        defaultValue={userData?.data?.name?.lastName || user?.name?.lastName || ""}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      defaultValue={userEmail}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="bio">Bio</Label>
-                    <textarea
-                      id="bio"
-                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      placeholder="Tell students a bit about yourself..."
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button onClick={handleSaveSettings}>Save Changes</Button>
-            </CardFooter>
-          </Card>
+          <PublicProfileForm />
         </TabsContent>
 
         {/* Payment Settings */}

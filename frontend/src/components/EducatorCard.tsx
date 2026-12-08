@@ -1,4 +1,5 @@
-import { Star } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Star } from "lucide-react";
 import { Card } from "./ui/card";
 import { IPublicEducator } from "@/redux/features/teacher/publicTeacherApi";
 
@@ -7,7 +8,7 @@ export const getEducatorName = (name: IPublicEducator["name"]): string => {
   return `${name?.firstName || ""} ${name?.lastName || ""}`.trim() || "Instructor";
 };
 
-const initials = (name: string) =>
+export const getInitials = (name: string) =>
   name
     .split(" ")
     .filter(Boolean)
@@ -19,55 +20,52 @@ const EducatorCard = ({ educator }: { educator: IPublicEducator }) => {
   const name = getEducatorName(educator.name);
 
   return (
-    <Card className="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden group">
-      <div className="p-2">
-        <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-green-50 flex items-center justify-center">
+    <Link
+      to={`/educators/${educator._id}`}
+      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+    >
+      <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-gray-100 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl">
+        <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-green-100 to-emerald-50">
           {educator.profileImg ? (
             <img
               src={educator.profileImg}
               alt={name}
-              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <span className="text-4xl font-bold text-green-600">{initials(name)}</span>
+            <span className="text-5xl font-bold text-green-600">{getInitials(name)}</span>
+          )}
+          {educator.totalReviews > 0 && (
+            <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-gray-900 shadow">
+              <Star size={14} className="fill-amber-400 text-amber-400" />
+              {educator.averageRating.toFixed(1)}
+              <span className="font-normal text-gray-500">({educator.totalReviews.toLocaleString()})</span>
+            </span>
           )}
         </div>
-      </div>
 
-      <div className="p-4">
-        <h3 className="font-bold text-lg text-gray-900 mb-1 line-clamp-1">{name}</h3>
-        <p className="text-sm text-gray-600 mb-3 font-medium line-clamp-1">
-          {educator.specialization || "Sustainability Educator"}
-        </p>
+        <div className="flex flex-1 flex-col p-5 text-left">
+          <h3 className="line-clamp-1 text-lg font-bold text-gray-900">{name}</h3>
+          <p className="mt-1 line-clamp-2 text-sm font-medium text-green-700">
+            {educator.specialization || "Sustainability Educator"}
+          </p>
+          {educator.bio && <p className="mt-2 line-clamp-2 text-sm text-gray-600">{educator.bio}</p>}
 
-        {educator.totalReviews > 0 && (
-          <div className="flex items-center gap-2 mb-3">
-            <span className="font-bold text-base text-gray-900">{educator.averageRating.toFixed(1)}</span>
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  size={14}
-                  className={i < Math.round(educator.averageRating) ? "text-amber-400 fill-amber-400" : "text-gray-300"}
-                />
-              ))}
-            </div>
-            <span className="text-sm text-gray-500 ml-1">({educator.totalReviews.toLocaleString()})</span>
-          </div>
-        )}
-
-        <div className="flex items-center justify-between text-sm pt-1">
-          <div className="text-center">
-            <div className="font-bold text-gray-900">{educator.totalStudents.toLocaleString()}</div>
-            <div className="text-xs text-gray-500">Students</div>
-          </div>
-          <div className="text-center">
-            <div className="font-bold text-gray-900">{educator.totalCourses}</div>
-            <div className="text-xs text-gray-500">Courses</div>
+          <div className="mt-auto pt-4">
+            <p className="border-t border-gray-100 pt-3 text-sm text-gray-500">
+              {educator.totalCourses} {educator.totalCourses === 1 ? "course" : "courses"}
+              {educator.totalStudents > 0 &&
+                ` · ${educator.totalStudents.toLocaleString()} ${educator.totalStudents === 1 ? "student" : "students"}`}
+            </p>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-green-600">
+              View profile
+              <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+            </span>
           </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </Link>
   );
 };
 

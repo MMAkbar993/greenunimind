@@ -13,6 +13,24 @@ export interface IPublicEducator {
   averageRating: number;
 }
 
+export interface IPublicEducatorCourse {
+  _id: string;
+  title: string;
+  subtitle?: string;
+  courseThumbnail?: string | null;
+  coursePrice?: number;
+  courseLevel?: string;
+  averageRating?: number;
+  totalReviews?: number;
+  studentCount: number;
+}
+
+export interface IPublicEducatorProfile extends IPublicEducator {
+  socialLinks?: { website?: string; linkedin?: string; youtube?: string };
+  memberSince?: string;
+  courses: IPublicEducatorCourse[];
+}
+
 export const publicTeacherApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // Real educators who have at least one published course — used by the
@@ -27,7 +45,17 @@ export const publicTeacherApi = baseApi.injectEndpoints({
         data: response.data || [],
       }),
     }),
+    getPublicEducator: builder.query<{ data: IPublicEducatorProfile }, string>({
+      query: (teacherId) => ({
+        url: `/teachers/public/${teacherId}`,
+        method: "GET",
+      }),
+      providesTags: ["educators"],
+      transformResponse: (response: TResponseRedux<IPublicEducatorProfile>) => ({
+        data: response.data as IPublicEducatorProfile,
+      }),
+    }),
   }),
 });
 
-export const { useGetPublicEducatorsQuery } = publicTeacherApi;
+export const { useGetPublicEducatorsQuery, useGetPublicEducatorQuery } = publicTeacherApi;

@@ -60,6 +60,62 @@ export const getPublicTeachers = async (req, res) => {
 };
 
 /**
+ * Public instructor profile with their published courses.
+ * GET /teachers/public/:teacherId
+ * Never exposes email or enrolled student ids.
+ */
+export const getPublicTeacherProfile = async (req, res) => {
+  try {
+    const { teacherId } = req.params;
+    const notFound = () => res.status(404).json({ success: false, message: 'Instructor not found.' });
+    if (!/^[a-f\d]{24}$/i.test(teacherId)) return notFound();
+
+    const [user, courses] = await Promise.all([
+      User.findOne({ _id: teacherId, role: 'teacher', isActive: true })
+        .select('name profileImg bio specialization socialLinks createdAt')
+        .lean(),
+      Course.find({ creator: teacherId, isPublished: true, status: 'published' })
+        .select('title subtitle courseThumbnail coursePrice courseLevel averageRating totalReviews enrolledStudents')
+        .sort({ totalEnrollment: -1, updatedAt: -1 })
+        .lean(),
+    ]);
+    // Same rule as the list: only instructors with a published course are public.
+    if (!user || courses.length === 0) return notFound();
+
+    let totalReviews = 0;
+    let ratingSum = 0;
+    const students = new Set();
+    const courseCards = courses.map(({ enrolledStudents = [], ...course }) => {
+      enrolledStudents.forEach((id) => students.add(String(id)));
+      totalReviews += course.totalReviews || 0;
+      ratingSum += (course.averageRating || 0) * (course.totalReviews || 0);
+      return { ...course, studentCount: enrolledStudents.length };
+    });
+
+    res.json({
+      success: true,
+      data: {
+        _id: user._id,
+        name: user.name,
+        profileImg: user.profileImg || null,
+        bio: user.bio || '',
+        specialization: user.specialization || '',
+        socialLinks: user.socialLinks || {},
+        memberSince: user.createdAt,
+        totalCourses: courses.length,
+        totalStudents: students.size,
+        totalReviews,
+        averageRating: totalReviews > 0 ? Math.round((ratingSum / totalReviews) * 10) / 10 : 0,
+        courses: courseCards,
+      },
+    });
+  } catch (err) {
+    console.error('getPublicTeacherProfile:', err);
+    res.status(500).json({ success: false, message: 'Failed to fetch instructor profile.' });
+  }
+};
+
+/**
  * Get all students enrolled in any of the teacher's courses, with progress per course.
  * GET /teachers/:teacherId/enrolled-students
  */

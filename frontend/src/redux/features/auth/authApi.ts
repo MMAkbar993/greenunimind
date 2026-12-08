@@ -250,7 +250,7 @@ export const authApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: args.data,
       }),
-      invalidatesTags: ["getMe"],
+      invalidatesTags: ["getMe", "educators"],
       transformResponse: (response: TResponseRedux<any>) => ({
         data: response.data,
       }),

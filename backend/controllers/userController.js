@@ -196,6 +196,9 @@ const getMe = async (req, res) => {
         role: user.role,
         profileImg: user.profileImg,
         gender: user.gender,
+        bio: user.bio,
+        specialization: user.specialization,
+        socialLinks: user.socialLinks,
         isEmailVerified: user.isEmailVerified,
         enrolledCourses,
         createdAt: user.createdAt,
@@ -210,6 +213,34 @@ const getMe = async (req, res) => {
   }
 };
 
+const TEXT_LIMITS = { specialization: 120, bio: 2000 };
+const SOCIAL_KEYS = ['website', 'linkedin', 'youtube'];
+
+// These values are shown on the public instructor page, so only plain strings
+// and http(s) links are accepted (a "javascript:" link would run on click).
+const parsePublicProfile = (body) => {
+  const updates = {};
+  for (const [key, max] of Object.entries(TEXT_LIMITS)) {
+    if (body[key] === undefined) continue;
+    if (typeof body[key] !== 'string' || body[key].trim().length > max) {
+      return { error: `${key} must be text of at most ${max} characters.` };
+    }
+    updates[key] = body[key].trim();
+  }
+  if (body.socialLinks !== undefined) {
+    const links = {};
+    for (const key of SOCIAL_KEYS) {
+      const value = body.socialLinks?.[key] ?? '';
+      if (typeof value !== 'string' || value.length > 300 || (value && !/^https?:\/\/\S+$/i.test(value.trim()))) {
+        return { error: `${key} must be a full link starting with http:// or https://` };
+      }
+      links[key] = value.trim();
+    }
+    updates.socialLinks = links;
+  }
+  return { updates };
+};
+
 const editProfile = async (req, res) => {
   try {
     const { id } = req.params;
@@ -218,7 +249,10 @@ const editProfile = async (req, res) => {
     }
 
     const allowedFields = ['name', 'gender', 'profileImg'];
-    const updates = {};
+    const { updates, error } = parsePublicProfile(req.body);
+    if (error) {
+      return res.status(400).json({ success: false, message: error });
+    }
     for (const key of allowedFields) {
       if (req.body[key] !== undefined) {
         updates[key] = req.body[key];
@@ -247,6 +281,9 @@ const editProfile = async (req, res) => {
         role: user.role,
         profileImg: user.profileImg,
         gender: user.gender,
+        bio: user.bio,
+        specialization: user.specialization,
+        socialLinks: user.socialLinks,
         isEmailVerified: user.isEmailVerified,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,

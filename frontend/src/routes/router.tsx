@@ -51,6 +51,7 @@ import CoursePage from "@/pages/Student/CoursePage";
 import LecturePage from "@/pages/Student/LecturePage";
 import PublicRoute from "@/components/layouts/PublicRoutes";
 import CourseDetails from "@/pages/CourseDetails";
+import EducatorProfile from "@/pages/EducatorProfile";
 import CheckoutPage from "@/pages/Payment/CheckoutPage";
 import PaymentSuccess from "@/pages/Payment/PaymentSuccess";
 import PaymentCancel from "@/pages/Payment/PaymentCancel";
@@ -130,6 +131,10 @@ const router = createBrowserRouter([
       {
         path: "educators",
         element: <Educators />,
+      },
+      {
+        path: "educators/:teacherId",
+        element: <EducatorProfile />,
       },
       {
         path: "stepper-demo",

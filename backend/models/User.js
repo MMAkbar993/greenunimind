@@ -52,6 +52,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    socialLinks: {
+      website: { type: String, trim: true, default: '' },
+      linkedin: { type: String, trim: true, default: '' },
+      youtube: { type: String, trim: true, default: '' },
+    },
     isEmailVerified: {
       type: Boolean,
       default: false,

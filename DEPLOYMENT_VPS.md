@@ -43,11 +43,9 @@ SSH into the server:
 ```bash
 ssh root@72.62.75.62
 # (enter the root password when prompted — do not store it in this file)
-cd /var/www/greenunimind
-git pull origin main
-pm2 restart all
-
 ```
+
+> Prefer SSH keys over passwords, and never run `pm2 restart all` on this shared server: it restarts every site's processes. Restart only `greenunimind-api`.
 
 ### 1.1 Inspect existing setup (read-only)
 
@@ -341,9 +339,10 @@ Backend `CLIENT_URL` must include `https://www.greenunimind.com`.
 
 ```bash
 cd /var/www/greenunimind
-git pull origin main
-bash deploy/deploy.sh
+bash deploy/deploy.sh   # pulls origin/main itself, builds, restarts only greenunimind-api
 ```
+
+If the pull stops with "divergent branches", do **not** merge. The server has local commits or edits that are not on GitHub. Inspect with `git log origin/main..HEAD` and `git status`, back up first, and only then run `git fetch origin && git reset --hard origin/main`.
 
 ### What `deploy.sh` does
 
