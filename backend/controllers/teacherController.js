@@ -16,7 +16,7 @@ export const getPublicTeachers = async (req, res) => {
         $group: {
           _id: '$creator',
           totalCourses: { $sum: 1 },
-          totalStudents: { $sum: { $size: { $ifNull: ['$enrolledStudents', []] } } },
+          studentLists: { $push: { $ifNull: ['$enrolledStudents', []] } },
           totalReviews: { $sum: { $ifNull: ['$totalReviews', 0] } },
           ratingWeightedSum: {
             $sum: { $multiply: [{ $ifNull: ['$averageRating', 0] }, { $ifNull: ['$totalReviews', 0] }] },
@@ -43,7 +43,8 @@ export const getPublicTeachers = async (req, res) => {
           bio: u.bio || '',
           specialization: u.specialization || '',
           totalCourses: s.totalCourses,
-          totalStudents: s.totalStudents,
+          // Unique people, matching the profile page (one student in two courses counts once).
+          totalStudents: new Set(s.studentLists.flat().map(String)).size,
           totalReviews: s.totalReviews,
           averageRating: Math.round(averageRating * 10) / 10,
         };
